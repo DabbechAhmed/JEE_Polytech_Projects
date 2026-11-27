@@ -1,0 +1,5 @@
+fr\univtours\polytech\td3\JakartaRestConfiguration.class
+fr\univtours\polytech\td3\servlet\CounterServlet.class
+fr\univtours\polytech\td3\servlet\ListServlet.class
+fr\univtours\polytech\td3\servlet\MaPremiereServlet.class
+fr\univtours\polytech\td3\resources\JakartaEE10Resource.class
