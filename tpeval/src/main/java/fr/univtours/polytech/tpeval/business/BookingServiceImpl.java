@@ -18,5 +18,14 @@ public class BookingServiceImpl implements BookingService {
             em.persist(booking);
         }
     }
+
+    @Override
+    public List<Booking> findByEmail(String email) {
+        return em.createQuery(
+            "SELECT b From Booking b WHERE b.memberEmail= :email ORDER By b.bookingDate DESC",Booking.class
+        ).setParameter("email", email).getResultList();
+    }
+
+    
     
 }
