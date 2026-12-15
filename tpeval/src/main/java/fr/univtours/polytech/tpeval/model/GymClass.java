@@ -60,6 +60,13 @@ public class GymClass implements Serializable {
         this.availableSpots = availableSpots;
     }
 
+    public int getPrice() {
+    if ("premium".equals(category)) {
+        return 10;
+    }
+    return 5;
+}
+
     
 
 

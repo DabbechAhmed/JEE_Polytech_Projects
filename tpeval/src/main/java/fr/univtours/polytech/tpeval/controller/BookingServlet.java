@@ -3,84 +3,144 @@ package fr.univtours.polytech.tpeval.controller;
 import fr.univtours.polytech.tpeval.dao.GymClassDAO;
 import fr.univtours.polytech.tpeval.model.BookingCart;
 import fr.univtours.polytech.tpeval.model.GymClass;
+
+import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+
 import java.io.IOException;
 
-@WebServlet(urlPatterns = {"/book", "/cancel", "/cart"})
+@WebServlet(urlPatterns = { "/book", "/cancel", "/cart" })
 public class BookingServlet extends HttpServlet {
 
-    private GymClassDAO gymClassDAO = new GymClassDAO();
+    @EJB
+    private GymClassDAO gymClassDAO;
 
     private BookingCart getOrCreateCart(HttpSession session) {
+
         BookingCart cart = (BookingCart) session.getAttribute("cart");
+
         if (cart == null) {
             cart = new BookingCart();
             session.setAttribute("cart", cart);
         }
+
         return cart;
     }
 
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    private void showError(HttpServletRequest request,
+            HttpServletResponse response,
+            String message)
             throws ServletException, IOException {
+
+        request.setAttribute("errorMessage", message);
+        request.setAttribute("classes", gymClassDAO.findAll());
+
+        request.getRequestDispatcher("/catalog.jsp")
+                .forward(request, response);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
         String path = request.getServletPath();
+
         if ("/cart".equals(path)) {
             getOrCreateCart(request.getSession());
-            request.getRequestDispatcher("/cart.jsp").forward(request, response);
+
+            request.getRequestDispatcher("/cart.jsp")
+                    .forward(request, response);
+        } else {
+            response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
         }
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request,
+            HttpServletResponse response)
             throws ServletException, IOException {
+
         String path = request.getServletPath();
+
         HttpSession session = request.getSession();
         BookingCart cart = getOrCreateCart(session);
-
-        String classIdParam = request.getParameter("classId");
-        if (classIdParam == null) {
-            response.sendRedirect(request.getContextPath() + "/catalog");
+        int classId;
+        try {
+            classId = Integer.parseInt(
+                    request.getParameter("classId"));
+        } catch (NumberFormatException e) {
+            showError(request, response, "Invalid class ID.");
             return;
         }
-        int classId = Integer.parseInt(classIdParam);
 
         if ("/book".equals(path)) {
-            // Règle 1 : Empêcher de réserver deux fois le même cours
-            if (cart.containsClass(classId)) {
-                request.setAttribute("errorMessage", "You have already booked this class.");
-                request.setAttribute("classes", gymClassDAO.findAll());
-                request.getRequestDispatcher("/catalog.jsp").forward(request, response);
+
+            
+            try {
+                classId = Integer.parseInt(
+                        request.getParameter("classId"));
+            } catch (NumberFormatException e) {
+                showError(request, response, "Invalid class ID.");
                 return;
             }
 
-            // Règle 2 : Décrémenter en BDD uniquement s'il reste des places (> 0)
+            // Vérifier si la séance est déjà dans le panier
+            if (cart.contains(classId)) {
+                showError(request, response,
+                        "You have already booked this class.");
+                return;
+            }
+
+            // Récupérer la séance
+            GymClass gymClass = gymClassDAO.findById(classId);
+
+            if (gymClass == null) {
+                showError(request, response, "Class not found.");
+                return;
+            }
+
+            // Décrémenter les places disponibles
             boolean updated = gymClassDAO.decrementSpots(classId);
+
             if (!updated) {
-                request.setAttribute("errorMessage", "This class is already full.");
-                request.setAttribute("classes", gymClassDAO.findAll());
-                request.getRequestDispatcher("/catalog.jsp").forward(request, response);
+                showError(request, response,
+                        "This class is full or unavailable.");
                 return;
             }
 
-            // Ajout au panier et redirection vers /cart
-            GymClass bookedClass = gymClassDAO.findById(classId);
-            if (bookedClass != null) {
-                cart.addClass(bookedClass);
-            }
-            response.sendRedirect(request.getContextPath() + "/cart");
+            // Ajouter la séance au panier
+            cart.addClass(gymClass);
+
+            // Redirection vers le panier
+            response.sendRedirect(
+                    request.getContextPath() + "/cart");
 
         } else if ("/cancel".equals(path)) {
-            // Retirer du panier et rendre la place en BDD
-            if (cart.containsClass(classId)) {
+
+            if (cart.contains(classId)) {
+
+                boolean updated = gymClassDAO.incrementSpots(classId);
+
+                if (!updated) {
+                    response.sendError(
+                            HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                            "Unable to cancel the booking.");
+                    return;
+                }
+
                 cart.removeClass(classId);
-                gymClassDAO.incrementSpots(classId);
             }
-            response.sendRedirect(request.getContextPath() + "/cart");
+
+            response.sendRedirect(
+                    request.getContextPath() + "/cart");
+        } else {
+            response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
         }
     }
 }
