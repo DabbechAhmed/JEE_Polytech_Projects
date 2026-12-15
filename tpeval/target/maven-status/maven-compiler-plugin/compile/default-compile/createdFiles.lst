@@ -1,0 +1,6 @@
+fr\univtours\polytech\tpeval\dao\GymClassDAO.class
+fr\univtours\polytech\tpeval\JakartaRestConfiguration.class
+fr\univtours\polytech\tpeval\model\GymClass.class
+fr\univtours\polytech\tpeval\resources\JakartaEE10Resource.class
+fr\univtours\polytech\tpeval\controller\CatalogServlet.class
+fr\univtours\polytech\tpeval\model\Booking.class
