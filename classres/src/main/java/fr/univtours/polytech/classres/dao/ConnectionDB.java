@@ -16,9 +16,9 @@ public class ConnectionDB {
     /**
      * À adapter en fonction de vos paramètres !!
      */
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/gestion_notes";
+    private static final String DB_URL = "jdbc:mysql://localhost:3006/gestion_notes";
     private static final String DB_USER = "root";
-    private static final String DB_PWD = "";
+    private static final String DB_PWD = "root";
 
     /**
      * Permet d'ouvrir la connexion.

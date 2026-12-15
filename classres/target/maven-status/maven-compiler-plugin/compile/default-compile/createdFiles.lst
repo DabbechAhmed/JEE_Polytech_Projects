@@ -1,0 +1,13 @@
+fr\univtours\polytech\classres\buisness\NoteBusinessImpl.class
+fr\univtours\polytech\classres\model\StudentBean.class
+fr\univtours\polytech\classres\buisness\NoteBusiness.class
+fr\univtours\polytech\classres\dao\StudentDAOImpl.class
+fr\univtours\polytech\classres\dao\NoteDAOImpl.class
+fr\univtours\polytech\classres\model\NoteBean.class
+fr\univtours\polytech\classres\dao\NoteDAO.class
+fr\univtours\polytech\classres\dao\StudentDAO.class
+fr\univtours\polytech\classres\JakartaRestConfiguration.class
+fr\univtours\polytech\classres\model\ResultBean.class
+fr\univtours\polytech\classres\dao\ConnectionDB.class
+fr\univtours\polytech\classres\servlet\NotesServlet.class
+fr\univtours\polytech\classres\resources\JakartaEE10Resource.class
